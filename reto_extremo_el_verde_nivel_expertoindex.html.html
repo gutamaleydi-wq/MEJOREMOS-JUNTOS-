@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reto Extremo El Verde: Nivel Experto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Configuración base de tipografía y animaciones personalizadas */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #065f46 0%, #064e3b 45%, #022c22 100%);
+      color: #1f2937;
+      min-height: 100vh;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-urgent {
+      animation: pulseUrgent 0.45s infinite ease-in-out;
+    }
+
+    .animate-shake {
+      animation: shakeError 0.4s ease-in-out;
+    }
+
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Botones de opciones estilo juego táctil y responsivo */
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(6, 78, 59, 0.18);
+    }
+    .option-btn:not(:disabled):active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-6 selection:bg-amber-300 selection:text-emerald-950">
+
+  <!-- Barra superior de marca y control de sonido -->
+  <header class="w-full max-w-3xl flex items-center justify-between bg-emerald-950/70 backdrop-blur-md border border-emerald-700/50 rounded-2xl px-4 py-3 text-amber-50 shadow-lg mb-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-emerald-950 font-extrabold text-lg shadow-inner shrink-0">
+        EV
+      </div>
+      <div>
+        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-amber-300 leading-tight">
+          EL VERDE • COMIDA COSTEÑA
+        </h1>
+        <p class="text-xs text-emerald-200/90">Protocolo de Salón • Nivel Experto (15s)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Indicador de puntaje en vivo (visible durante el juego) -->
+      <div id="live-score-badge" class="hidden items-center gap-1.5 bg-emerald-900/90 border border-emerald-600/60 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300">
+        <span>⭐</span>
+        <span id="live-score-value">0</span>
+        <span class="text-emerald-300 font-normal hidden sm:inline">pts</span>
+      </div>
+
+      <!-- Botón activar/silenciar sonido -->
+      <button id="sound-toggle-btn" type="button" aria-label="Alternar sonido"
+        class="flex items-center gap-1.5 bg-emerald-800/90 hover:bg-emerald-700 active:scale-95 text-amber-100 border border-emerald-600/70 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shadow">
+        <span id="sound-icon" class="text-base">🔊</span>
+        <span id="sound-label" class="hidden sm:inline">Sonido ON</span>
+      </button>
+
+      <!-- Botón directo para descargar el archivo HTML -->
+      <button id="download-html-btn" type="button" title="Descargar juego en archivo HTML"
+        class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-95 text-emerald-950 border border-amber-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer shadow">
+        <span>⬇️</span>
+        <span>Descargar HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenedor principal centrado -->
+  <main class="w-full max-w-3xl flex-grow flex items-center justify-center my-auto">
+
+    <!-- PANTALLA 1: INICIO -->
+    <section id="screen-start" class="w-full bg-[#fffbeb] border-2 border-amber-300/80 rounded-3xl p-6 sm:p-9 shadow-2xl animate-pop">
+      <div class="text-center max-w-xl mx-auto">
+        <span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+          Capacitación de Excelencia
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-emerald-950 tracking-tight mb-2">
+          Reto Extremo El Verde
+        </h2>
+        <p class="text-amber-700 font-bold text-sm sm:text-base mb-4">
+          “No servimos platos. Creamos experiencias.”
+        </p>
+        <p class="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">
+          Pon a prueba tu dominio del protocolo de salón bajo presión real. Responde con precisión antes de que el reloj llegue a cero.
+        </p>
+
+        <!-- Tarjetas de reglas rápidas -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 text-center">
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 shadow-sm">
+            <div class="text-xl sm:text-2xl mb-1">📋</div>
+            <div class="font-extrabold text-emerald-900 text-sm sm:text-base">10 Retos</div>
+            <div class="text-[11px] sm:text-xs text-gray-500">Casos reales</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 shadow-sm">
+            <div class="text-xl sm:text-2xl mb-1">⏱️</div>
+            <div class="font-extrabold text-rose-600 text-sm sm:text-base">15.0 Seg</div>
+            <div class="text-[11px] sm:text-xs text-gray-500">Por pregunta</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 shadow-sm">
+            <div class="text-xl sm:text-2xl mb-1">🏆</div>
+            <div class="font-extrabold text-amber-600 text-sm sm:text-base">Bono Veloz</div>
+            <div class="text-[11px] sm:text-xs text-gray-500">Desempate exacto</div>
+          </div>
+        </div>
+
+        <!-- Campo de nombre del participante -->
+        <div class="mb-6 text-left">
+          <label for="player-name-input" class="block text-xs sm:text-sm font-bold text-emerald-950 mb-1.5">
+            Nombre del Mesero / Participante:
+          </label>
+          <input id="player-name-input" type="text" maxlength="24" placeholder="Ej. Andrea (Salón Ordoñez Lasso)"
+            class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-gray-900 font-semibold text-base shadow-sm transition" />
+        </div>
+
+        <!-- Botón principal de inicio -->
+        <button id="start-btn" type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 hover:from-emerald-600 hover:to-emerald-500 text-white font-extrabold text-lg sm:text-xl shadow-lg shadow-emerald-900/30 border-b-4 border-emerald-900 active:border-b-0 active:translate-y-1 transition cursor-pointer">
+          🚀 Comenzar Reto (15s por pregunta)
+        </button>
+
+        <!-- Ranking rápido en pantalla de inicio si existen partidas previas -->
+        <div id="start-leaderboard-preview" class="hidden mt-6 pt-5 border-t border-amber-200/80 text-left">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+              🏅 Mejores Puntajes en este Equipo
+            </h3>
+            <button id="clear-ranking-start" type="button" class="text-xs text-gray-400 hover:text-rose-600 underline cursor-pointer">
+              Limpiar
+            </button>
+          </div>
+          <div id="start-ranking-list" class="space-y-1.5 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: JUEGO ACTIVO -->
+    <section id="screen-quiz" class="hidden w-full bg-[#fffbeb] border-2 border-amber-300/80 rounded-3xl p-5 sm:p-8 shadow-2xl">
+      <!-- Encabezado de progreso y temporizador -->
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="question-counter" class="bg-emerald-900 text-amber-300 font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl">
+            Pregunta 1 / 10
+          </span>
+          <span id="question-category" class="hidden sm:inline-block bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs px-3 py-1.5 rounded-xl">
+            Categoría
+          </span>
+        </div>
+
+        <!-- Reloj numérico con décimas -->
+        <div id="timer-badge" class="flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-extrabold px-3.5 py-1.5 rounded-xl text-base sm:text-lg tabular-nums transition-colors">
+          <span>⏱️</span>
+          <span id="timer-text">15.0s</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso de tiempo -->
+      <div class="w-full h-3.5 bg-gray-200 rounded-full overflow-hidden mb-5 border border-gray-300/70 p-0.5">
+        <div id="timer-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-75" style="width: 100%;"></div>
+      </div>
+
+      <!-- Categoría visible en móvil -->
+      <div class="sm:hidden mb-2">
+        <span id="question-category-mobile" class="inline-block bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-[11px] px-2.5 py-1 rounded-lg">
+          Categoría
+        </span>
+      </div>
+
+      <!-- Texto de la pregunta -->
+      <h2 id="question-text" class="text-lg sm:text-2xl font-extrabold text-emerald-950 leading-snug mb-5">
+        Cargando pregunta...
+      </h2>
+
+      <!-- Contenedor de las 3 opciones -->
+      <div id="options-container" class="space-y-3 mb-5">
+        <!-- Se generan dinámicamente -->
+      </div>
+
+      <!-- Panel de retroalimentación tras responder o acabarse el tiempo -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 mb-4 animate-pop">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0 mt-0.5">✅</div>
+          <div class="flex-grow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h3 id="feedback-title" class="font-extrabold text-base sm:text-lg">¡Correcto!</h3>
+              <span id="feedback-points" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white/80">
+                +140 pts
+              </span>
+            </div>
+            <p id="feedback-explanation" class="text-xs sm:text-sm leading-relaxed font-medium">
+              Explicación del protocolo...
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón siguiente pregunta -->
+      <div id="next-btn-wrapper" class="hidden">
+        <button id="next-btn" type="button"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-amber-700 active:border-b-0 active:translate-y-0.5 transition cursor-pointer">
+          Siguiente Pregunta ➔ <span class="text-xs font-semibold opacity-80 hidden sm:inline">(o presiona Enter)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS FINALES Y RANKING -->
+    <section id="screen-results" class="hidden w-full bg-[#fffbeb] border-2 border-amber-300/80 rounded-3xl p-6 sm:p-8 shadow-2xl animate-pop">
+      <div class="text-center mb-6">
+        <div id="result-badge-icon" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-4xl sm:text-5xl shadow-lg mb-3 border-2 border-amber-200">
+          🏆
+        </div>
+        <span id="result-rank-title" class="inline-block bg-emerald-900 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider px-4 py-1 rounded-full mb-2">
+          Embajador El Verde
+        </span>
+        <h2 id="result-player-greeting" class="text-2xl sm:text-3xl font-extrabold text-emerald-950">
+          ¡Excelente trabajo!
+        </h2>
+        <p id="result-subtitle" class="text-sm text-gray-600 mt-1">
+          Así se crea una experiencia memorable en salón.
+        </p>
+      </div>
+
+      <!-- Métricas principales -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3 sm:p-4 text-center shadow-sm">
+          <div class="text-xs font-bold text-gray-500 uppercase">Puntaje Total</div>
+          <div id="final-score" class="text-xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div class="text-[11px] text-emerald-600 font-semibold">Base + Velocidad</div>
+        </div>
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-3 sm:p-4 text-center shadow-sm">
+          <div class="text-xs font-bold text-gray-500 uppercase">Aciertos</div>
+          <div id="final-correct" class="text-xl sm:text-3xl font-extrabold text-amber-600 mt-1">0/10</div>
+          <div id="final-accuracy" class="text-[11px] text-amber-700 font-semibold">0% precisión</div>
+        </div>
+        <div class="bg-white border-2 border-sky-200 rounded-2xl p-3 sm:p-4 text-center shadow-sm">
+          <div class="text-xs font-bold text-gray-500 uppercase">Tiempo Total</div>
+          <div id="final-time" class="text-xl sm:text-3xl font-extrabold text-sky-700 mt-1">0.0s</div>
+          <div class="text-[11px] text-sky-600 font-semibold">Desempate</div>
+        </div>
+      </div>
+
+      <!-- Tabla de Clasificación Local (para competir en equipo) -->
+      <div class="bg-white border border-amber-200 rounded-2xl p-4 mb-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+            <span>👑</span> Tabla de Líderes (Sesión Local)
+          </h3>
+          <button id="clear-ranking-end" type="button" class="text-xs text-gray-400 hover:text-rose-600 underline cursor-pointer">
+            Reiniciar tabla
+          </button>
+        </div>
+        <div id="final-ranking-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <!-- Filas del ranking -->
+        </div>
+      </div>
+
+      <!-- Resumen de preguntas falladas o repasables -->
+      <div id="review-section" class="mb-6">
+        <button id="toggle-review-btn" type="button"
+          class="w-full flex items-center justify-between bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl transition cursor-pointer">
+          <span>📖 Ver resumen detallado de las 10 preguntas</span>
+          <span id="review-chevron">▼</span>
+        </button>
+        <div id="review-list" class="hidden mt-3 space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <!-- Detalle de cada pregunta -->
+        </div>
+      </div>
+
+      <!-- Botón volver a jugar -->
+      <button id="restart-btn" type="button"
+        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 hover:from-emerald-600 hover:to-emerald-500 text-white font-extrabold text-lg shadow-lg border-b-4 border-emerald-900 active:border-b-0 active:translate-y-1 transition cursor-pointer">
+        🔄 Jugar Otro Turno / Nuevo Participante
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Pie de página institucional -->
+  <footer class="w-full max-w-3xl text-center text-emerald-200/80 text-xs mt-4 pb-2">
+    ¡En El Verde, la excelencia se demuestra en cada detalle! • ¡EL SERVICIO ES NUESTRA ESENCIA!
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * SISTEMA DE AUDIO SINTETIZADO (WEB AUDIO API)
+     * Genera sonidos de acierto, error, tic-tac de urgencia y fanfarria final
+     * sin depender de archivos externos MP3/WAV.
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      // Inicializa o reanuda el contexto de audio tras interacción del usuario
+      unlock() {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          console.warn('Web Audio API no disponible:', e);
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.unlock();
+          this.playTick(880, 0.06);
+        }
+        return this.enabled;
+      }
+
+      // Sonido brillante ascendente para respuesta correcta
+      playCorrect() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.24);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.26);
+        });
+      }
+
+      // Sonido tipo buzzer grave doble para error o tiempo agotado
+      playError() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const pulses = [
+          { start: 0, freq: 185 },
+          { start: 0.16, freq: 145 }
+        ];
+
+        pulses.forEach((p) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(p.freq, now + p.start);
+          osc.frequency.linearRampToValueAtTime(p.freq - 25, now + p.start + 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + p.start);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + p.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.start + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + p.start);
+          osc.stop(now + p.start + 0.16);
+        });
+      }
+
+      // Tic-tac sutil de advertencia en los últimos 2 segundos
+      playTick(freq = 760, duration = 0.045) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      // Fanfarria al completar el reto
+      playFanfare() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const melody = [
+          { freq: 523.25, time: 0.00, dur: 0.14 }, // C5
+          { freq: 659.25, time: 0.13, dur: 0.14 }, // E5
+          { freq: 783.99, time: 0.26, dur: 0.14 }, // G5
+          { freq: 1046.50, time: 0.40, dur: 0.38 }, // C6
+          { freq: 783.99, time: 0.62, dur: 0.14 }, // G5
+          { freq: 1046.50, time: 0.78, dur: 0.50 }  // C6
+        ];
+
+        melody.forEach((n) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.time);
+
+          gain.gain.setValueAtTime(0.001, now + n.time);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + n.time + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.time + n.dur);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + n.time);
+          osc.stop(now + n.time + n.dur + 0.02);
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * BANCO DE 10 PREGUNTAS COMPLEJAS (PROTOCOLO EL VERDE)
+     * =========================================================================
+     */
+    const QUESTIONS_DATA = [
+      {
+        id: 1,
+        category: "Detalle de Platos • Encebollados",
+        question: "Un cliente pide un encebollado normal y otro un encebollado jumbo. ¿Cuál es la guarnición exacta que debes verificar antes de salir de cocina?",
+        options: [
+          { text: "Normal: ½ funda de chifles y 1 cucharada de tostado; Jumbo: 1 funda de chifles en el plato y 1 cucharada de tostado", isCorrect: true },
+          { text: "Normal: 1 funda de chifles y 1 cucharada de tostado; Jumbo: 2 fundas de chifles y 2 cucharadas de tostado", isCorrect: false },
+          { text: "Normal: ½ funda de chifles sin tostado; Jumbo: 1 funda de chifles y ½ cucharada de tostado", isCorrect: false }
+        ],
+        explanation: "Ambos llevan 1 cucharada de tostado, pero el encebollado normal/junior lleva mitad de funda de chifles y el jumbo lleva una funda entera."
+      },
+      {
+        id: 2,
+        category: "Desayunos y Bebidas en Botella",
+        question: "Al servir un Desayuno Americano junto con una bebida en botella, ¿qué debes colocar en la mesa y el auxiliar?",
+        options: [
+          { text: "Mantequilla, mermelada, miel de maple en el auxiliar (indicando qué es) y un vaso pequeño bien pulido", isCorrect: true },
+          { text: "Solo mantequilla y miel de maple sobre el plato principal, y abrir la botella sin vaso a menos que lo pidan", isCorrect: false },
+          { text: "Mermelada, queso amasado y un vaso grande con hielo para la botella", isCorrect: false }
+        ],
+        explanation: "El Desayuno Americano va con mantequilla y mermelada, miel de maple en el auxiliar avisando al cliente, y toda bebida en botella lleva vaso pequeño pulido."
+      },
+      {
+        id: 3,
+        category: "Servicio de Bebidas Calientes y Jarras",
+        question: "Un grupo pide platos fuertes, una jarra de jugo y un café pasado. ¿Cuál es el procedimiento correcto?",
+        options: [
+          { text: "Sacar la jarra con vasos en el charol para servir frente a los clientes y consultar si desean el café antes o con la comida", isCorrect: true },
+          { text: "Servir tanto el jugo como el café antes de que lleguen los platos fuertes para agilizar", isCorrect: false },
+          { text: "Dejar la jarra y los vasos apilados en la esquina de la mesa para que los clientes se sirvan a su gusto", isCorrect: false }
+        ],
+        explanation: "Las bebidas frías salen de inmediato sirviendo los vasos frente al cliente; en las calientes se consulta si las prefieren antes o junto con la comida."
+      },
+      {
+        id: 4,
+        category: "Ocasiones Especiales • Ordoñez Lasso",
+        question: "En el local de El Verde Ordoñez Lasso, una mesa confirma que celebra un aniversario tras recibir el menú. ¿Qué debes ofrecer?",
+        options: [
+          { text: "Felicitar con entusiasmo y sugerir los cócteles del local: Tequila Sunrise, Coco Loco o Piña Colada", isCorrect: true },
+          { text: "Ofrecer únicamente jugo natural de naranja o café recién hecho de cortesía", isCorrect: false },
+          { text: "Llevar inmediatamente la cuenta con caramelos extra al final", isCorrect: false }
+        ],
+        explanation: "En El Verde Ordoñez Lasso se aprovecha la celebración para ofrecer cócteles como Tequila Sunrise, Coco Loco y Piña Colada."
+      },
+      {
+        id: 5,
+        category: "Venta Sugerida • Toma de Orden",
+        question: "¿Qué entradas podemos ofrecer mientras se toma la orden de los clientes?",
+        options: [
+          { text: "Ronda de mollocos, maduros manabas y deditos de verde", isCorrect: true },
+          { text: "Porción de patacones especiales", isCorrect: false },
+          { text: "Porción de maduros fritos", isCorrect: false }
+        ],
+        explanation: "Durante la toma de orden, nuestras opciones oficiales de entradas para compartir son: ronda de mollocos, maduros manabas y deditos de verde."
+      },
+      {
+        id: 6,
+        category: "Envío a Cocina • Platos Fuertes",
+        question: "Tienes listos para enviar a cocina 3 platos fuertes. ¿Qué detalle operativo es obligatorio antes de despachar la comanda?",
+        options: [
+          { text: "Enviar inmediatamente sin acumular órdenes y no olvidar incluir la cortesía de chifles por ser platos fuertes", isCorrect: true },
+          { text: "Esperar 3 minutos por si otra mesa también pide para enviar todo junto", isCorrect: false },
+          { text: "Enviar la orden y luego preguntar a los clientes si alguno tiene alergias alimentarias", isCorrect: false }
+        ],
+        explanation: "Los pedidos se envían de inmediato sin acumular órdenes y los platos fuertes llevan cortesía de chifles."
+      },
+      {
+        id: 7,
+        category: "Seguridad y Alergias Alimentarias",
+        question: "Un cliente pregunta si una preparación contiene mariscos porque es severamente alérgico. ¿Cómo debes actuar?",
+        options: [
+          { text: "Comunicarlo inmediatamente a cocina y verificar antes de confirmar el plato; nunca garantizar seguridad sin comprobarlo", isCorrect: true },
+          { text: "Asegurarle que no hay problema si el plato no lleva camarón en su nombre", isCorrect: false },
+          { text: "Recomendarle que pida el plato y si le hace reacción cambiarlo por otro", isCorrect: false }
+        ],
+        explanation: "Está prohibido prometer ingredientes o garantizar seguridad sin haberlo verificado directamente con cocina."
+      },
+      {
+        id: 8,
+        category: "Protocolo de Cobro y Datafast",
+        question: "Una mesa pide la cuenta, paga con tarjeta y el consumo es de $64.50. ¿Cuál es la secuencia correcta?",
+        options: [
+          { text: "Decir \"¿Qué tal estuvo su experiencia?\", dejar cuenta con caramelos por persona y esfero sin preguntar por datos, dar espacio, cobrar con Datafast en mesa y hacer firmar el voucher", isCorrect: true },
+          { text: "Preguntar \"¿Desea factura con datos o consumidor final?\", sugerir el 10% de propina y llevarse la tarjeta a caja sin Datafast", isCorrect: false },
+          { text: "Decir \"Ya les traigo para que paguen\", quedarse junto a la mesa esperando la tarjeta y entregar el voucher sin firma", isCorrect: false }
+        ],
+        explanation: "Se pregunta por la experiencia, se deja cuenta con caramelos y esfero sin pedir datos, se respeta su espacio y consumos mayores a $50 requieren firma del titular."
+      },
+      {
+        id: 9,
+        category: "Manejo de Quejas • Regla Prohibida",
+        question: "Llevas un plato equivocado y el cliente reclama molesto. ¿Qué está estrictamente PROHIBIDO hacer?",
+        options: [
+          { text: "Explicarle amablemente que fue culpa del personal de cocina para que no se enoje contigo", isCorrect: true },
+          { text: "Escuchar completo sin interrumpir, ofrecer disculpas sinceras y comunicar al encargado", isCorrect: false },
+          { text: "Dar seguimiento hasta confirmar que el nuevo plato llegó correcto y el cliente está satisfecho", isCorrect: false }
+        ],
+        explanation: "Está prohibido culpar a cocina frente al cliente, discutir, justificarse o decir \"ese no es mi problema\"."
+      },
+      {
+        id: 10,
+        category: "Control de Salón y Tiempos Clave",
+        question: "¿Cuál combinación de tiempos y acciones cumple exactamente con el protocolo de salón?",
+        options: [
+          { text: "Saludo ≤ 5 seg | Toma de bebidas ≤ 2 min | Verificación tras servir platos: a los 2 min", isCorrect: true },
+          { text: "Saludo ≤ 15 seg | Toma de bebidas ≤ 5 min | Verificación tras servir platos: a los 10 min", isCorrect: false },
+          { text: "Saludo ≤ 5 seg | Toma de bebidas ≤ 1 min | Verificación tras servir platos: solo si el cliente levanta la mano", isCorrect: false }
+        ],
+        explanation: "Máximo 5 segundos para saludar al ingreso, máximo 2 minutos para bebidas tras el menú y regreso obligado a los 2 minutos de entregar platos."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * LÓGICA Y ESTADO DEL JUEGO
+     * =========================================================================
+     */
+    const QUESTION_DURATION = 15.0; // 15.0 segundos estrictos por pregunta
+    const STORAGE_KEY = 'el_verde_reto_experto_ranking_v1';
+
+    const sound = new SoundEngine();
+
+    // Referencias a elementos del DOM
+    const els = {
+      screenStart: document.getElementById('screen-start'),
+      screenQuiz: document.getElementById('screen-quiz'),
+      screenResults: document.getElementById('screen-results'),
+      liveScoreBadge: document.getElementById('live-score-badge'),
+      liveScoreValue: document.getElementById('live-score-value'),
+      soundToggleBtn: document.getElementById('sound-toggle-btn'),
+      soundIcon: document.getElementById('sound-icon'),
+      soundLabel: document.getElementById('sound-label'),
+      playerNameInput: document.getElementById('player-name-input'),
+      startBtn: document.getElementById('start-btn'),
+      startLeaderboardPreview: document.getElementById('start-leaderboard-preview'),
+      startRankingList: document.getElementById('start-ranking-list'),
+      clearRankingStart: document.getElementById('clear-ranking-start'),
+      questionCounter: document.getElementById('question-counter'),
+      questionCategory: document.getElementById('question-category'),
+      questionCategoryMobile: document.getElementById('question-category-mobile'),
+      timerBadge: document.getElementById('timer-badge'),
+      timerText: document.getElementById('timer-text'),
+      timerBar: document.getElementById('timer-bar'),
+      questionText: document.getElementById('question-text'),
+      optionsContainer: document.getElementById('options-container'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackPoints: document.getElementById('feedback-points'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+      nextBtnWrapper: document.getElementById('next-btn-wrapper'),
+      nextBtn: document.getElementById('next-btn'),
+      resultBadgeIcon: document.getElementById('result-badge-icon'),
+      resultRankTitle: document.getElementById('result-rank-title'),
+      resultPlayerGreeting: document.getElementById('result-player-greeting'),
+      resultSubtitle: document.getElementById('result-subtitle'),
+      finalScore: document.getElementById('final-score'),
+      finalCorrect: document.getElementById('final-correct'),
+      finalAccuracy: document.getElementById('final-accuracy'),
+      finalTime: document.getElementById('final-time'),
+      finalRankingList: document.getElementById('final-ranking-list'),
+      clearRankingEnd: document.getElementById('clear-ranking-end'),
+      toggleReviewBtn: document.getElementById('toggle-review-btn'),
+      reviewChevron: document.getElementById('review-chevron'),
+      reviewList: document.getElementById('review-list'),
+      restartBtn: document.getElementById('restart-btn')
+    };
+
+    // Estado mutable de la partida
+    let state = {
+      playerName: 'Anfitrión El Verde',
+      shuffledQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      totalElapsedSeconds: 0,
+      questionStartTime: 0,
+      timerInterval: null,
+      answered: false,
+      lastTickSecond: null,
+      history: []
+    };
+
+    // Utilidad para evitar inyección HTML en nombres o textos
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Mezcla aleatoria Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Gestión de pantallas
+    function showScreen(screenName) {
+      els.screenStart.classList.add('hidden');
+      els.screenQuiz.classList.add('hidden');
+      els.screenResults.classList.add('hidden');
+
+      if (screenName === 'start') {
+        els.screenStart.classList.remove('hidden');
+        els.liveScoreBadge.classList.add('hidden');
+        els.liveScoreBadge.classList.remove('flex');
+        renderStartLeaderboard();
+      } else if (screenName === 'quiz') {
+        els.screenQuiz.classList.remove('hidden');
+        els.liveScoreBadge.classList.remove('hidden');
+        els.liveScoreBadge.classList.add('flex');
+      } else if (screenName === 'results') {
+        els.screenResults.classList.remove('hidden');
+        els.liveScoreBadge.classList.add('hidden');
+        els.liveScoreBadge.classList.remove('flex');
+      }
+    }
+
+    // Inicia una nueva partida
+    function startGame() {
+      sound.unlock();
+      sound.playTick(660, 0.05);
+
+      const rawName = els.playerNameInput.value.trim();
+      state.playerName = rawName || 'Anfitrión El Verde';
+      state.shuffledQuestions = QUESTIONS_DATA.map((q) => ({
+        ...q,
+        options: shuffleArray(q.options)
+      }));
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.totalElapsedSeconds = 0;
+      state.history = [];
+
+      els.liveScoreValue.textContent = '0';
+      showScreen('quiz');
+      loadQuestion();
+    }
+
+    // Carga la pregunta actual y arranca el temporizador de 10.0s
+    function loadQuestion() {
+      clearInterval(state.timerInterval);
+      state.answered = false;
+      state.lastTickSecond = null;
+
+      const q = state.shuffledQuestions[state.currentIndex];
+      const total = state.shuffledQuestions.length;
+
+      els.questionCounter.textContent = `Pregunta ${state.currentIndex + 1} / ${total}`;
+      els.questionCategory.textContent = q.category;
+      els.questionCategoryMobile.textContent = q.category;
+      els.questionText.textContent = q.question;
+
+      // Ocultar retroalimentación y botón siguiente
+      els.feedbackBox.classList.add('hidden');
+      els.nextBtnWrapper.classList.add('hidden');
+      els.screenQuiz.classList.remove('animate-shake');
+
+      // Renderizar las 3 opciones
+      const letters = ['A', 'B', 'C'];
+      els.optionsContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.index = idx;
+        btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-500 flex items-start gap-3.5 cursor-pointer shadow-sm';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5 border border-emerald-300">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-semibold text-gray-800 leading-snug">
+            ${escapeHtml(opt.text)}
+          </span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        els.optionsContainer.appendChild(btn);
+      });
+
+      // Reset visual del temporizador
+      updateTimerVisuals(QUESTION_DURATION);
+      state.questionStartTime = performance.now();
+
+      // Bucle de alta precisión (cada 50ms) para décimas de segundo
+      state.timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - state.questionStartTime) / 1000;
+        const remaining = Math.max(0, QUESTION_DURATION - elapsed);
+
+        updateTimerVisuals(remaining);
+
+        // Tic-tac de advertencia en los últimos 3 segundos (3.0s, 2.0s y 1.0s)
+        if (remaining <= 3.0 && remaining > 0) {
+          const ceilSec = Math.ceil(remaining);
+          if (state.lastTickSecond !== ceilSec) {
+            state.lastTickSecond = ceilSec;
+            sound.playTick(ceilSec === 1 ? 980 : 780, 0.05);
+          }
+        }
+
+        if (remaining <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeout();
+        }
+      }, 50);
+    }
+
+    // Actualiza el reloj numérico y la barra de progreso
+    function updateTimerVisuals(remaining) {
+      els.timerText.textContent = `${remaining.toFixed(1)}s`;
+      const pct = (remaining / QUESTION_DURATION) * 100;
+      els.timerBar.style.width = `${pct}%`;
+
+      // Cambio de color según urgencia (verde > 7.5s, amarillo 7.5s-3.5s, rojo <= 3.5s)
+      els.timerBadge.classList.remove(
+        'bg-emerald-100', 'border-emerald-500', 'text-emerald-900',
+        'bg-amber-100', 'border-amber-500', 'text-amber-900',
+        'bg-rose-100', 'border-rose-600', 'text-rose-700', 'animate-urgent'
+      );
+      els.timerBar.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-600');
+
+      if (remaining > 7.5) {
+        els.timerBadge.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        els.timerBar.classList.add('bg-emerald-500');
+      } else if (remaining > 3.5) {
+        els.timerBadge.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-900');
+        els.timerBar.classList.add('bg-amber-500');
+      } else {
+        els.timerBadge.classList.add('bg-rose-100', 'border-rose-600', 'text-rose-700', 'animate-urgent');
+        els.timerBar.classList.add('bg-rose-600');
+      }
+    }
+
+    // Procesa la selección del usuario
+    function handleAnswer(selectedIndex) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+
+      const elapsed = Math.min(QUESTION_DURATION, (performance.now() - state.questionStartTime) / 1000);
+      const remaining = Math.max(0, QUESTION_DURATION - elapsed);
+      state.totalElapsedSeconds += elapsed;
+
+      const q = state.shuffledQuestions[state.currentIndex];
+      const chosenOption = q.options[selectedIndex];
+      const correctOption = q.options.find((o) => o.isCorrect);
+      const isCorrect = Boolean(chosenOption && chosenOption.isCorrect);
+
+      let pointsEarned = 0;
+      if (isCorrect) {
+        // 100 pts base + hasta 50 pts de bono por velocidad proporcional a los 10s
+        const speedBonus = Math.round((remaining / QUESTION_DURATION) * 50);
+        pointsEarned = 100 + speedBonus;
+        state.score += pointsEarned;
+        state.correctCount += 1;
+        els.liveScoreValue.textContent = state.score;
+        sound.playCorrect();
+      } else {
+        sound.playError();
+        els.screenQuiz.classList.add('animate-shake');
+      }
+
+      highlightOptions(selectedIndex);
+      showFeedback(isCorrect ? 'correct' : 'wrong', pointsEarned, q.explanation);
+
+      state.history.push({
+        question: q.question,
+        category: q.category,
+        userAnswer: chosenOption ? chosenOption.text : 'Sin respuesta',
+        correctAnswer: correctOption.text,
+        isCorrect: isCorrect,
+        timedOut: false,
+        explanation: q.explanation
+      });
+    }
+
+    // Procesa el agotamiento del tiempo (15.0s)
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      state.totalElapsedSeconds += QUESTION_DURATION;
+
+      sound.playError();
+      els.screenQuiz.classList.add('animate-shake');
+
+      const q = state.shuffledQuestions[state.currentIndex];
+      highlightOptions(-1);
+      showFeedback('timeout', 0, q.explanation);
+
+      const correctOption = q.options.find((o) => o.isCorrect);
+      state.history.push({
+        question: q.question,
+        category: q.category,
+        userAnswer: 'Tiempo agotado (15.0s)',
+        correctAnswer: correctOption.text,
+        isCorrect: false,
+        timedOut: true,
+        explanation: q.explanation
+      });
+    }
+
+    // Colorea las opciones tras responder
+    function highlightOptions(selectedIndex) {
+      const q = state.shuffledQuestions[state.currentIndex];
+      const buttons = els.optionsContainer.querySelectorAll('button');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-emerald-500', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const isThisCorrect = q.options[idx].isCorrect;
+        const badge = btn.querySelector('span:first-child');
+
+        if (isThisCorrect) {
+          btn.classList.remove('bg-white', 'border-emerald-200');
+          btn.classList.add('bg-emerald-100', 'border-emerald-600', 'ring-2', 'ring-emerald-400');
+          badge.classList.remove('bg-emerald-100', 'text-emerald-900');
+          badge.classList.add('bg-emerald-600', 'text-white');
+          badge.textContent = '✓';
+        } else if (idx === selectedIndex) {
+          btn.classList.remove('bg-white', 'border-emerald-200');
+          btn.classList.add('bg-rose-100', 'border-rose-500');
+          badge.classList.remove('bg-emerald-100', 'text-emerald-900');
+          badge.classList.add('bg-rose-600', 'text-white');
+          badge.textContent = '✕';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+    }
+
+    // Muestra el cuadro de explicación y el botón siguiente
+    function showFeedback(status, pointsEarned, explanation) {
+      els.feedbackBox.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-500', 'text-emerald-950',
+        'bg-rose-50', 'border-rose-500', 'text-rose-950',
+        'bg-amber-50', 'border-amber-500', 'text-amber-950'
+      );
+
+      if (status === 'correct') {
+        els.feedbackBox.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950');
+        els.feedbackIcon.textContent = '✅';
+        els.feedbackTitle.textContent = '¡Excelente! Respuesta correcta';
+        els.feedbackPoints.textContent = `+${pointsEarned} pts`;
+        els.feedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-200 text-emerald-950';
+      } else if (status === 'timeout') {
+        els.feedbackBox.classList.add('bg-amber-50', 'border-amber-500', 'text-amber-950');
+        els.feedbackIcon.textContent = '⏰';
+        els.feedbackTitle.textContent = '¡Tiempo agotado! (15.0s)';
+        els.feedbackPoints.textContent = '0 pts';
+        els.feedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-200 text-amber-950';
+      } else {
+        els.feedbackBox.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-950');
+        els.feedbackIcon.textContent = '❌';
+        els.feedbackTitle.textContent = 'Respuesta incorrecta';
+        els.feedbackPoints.textContent = '0 pts';
+        els.feedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-200 text-rose-950';
+      }
+
+      els.feedbackExplanation.textContent = explanation;
+
+      // Actualizar texto del botón según si es la última pregunta
+      if (state.currentIndex === state.shuffledQuestions.length - 1) {
+        els.nextBtn.innerHTML = '🏆 Ver Resultados Finales <span class="text-xs font-semibold opacity-80 hidden sm:inline">(o presiona Enter)</span>';
+      } else {
+        els.nextBtn.innerHTML = 'Siguiente Pregunta ➔ <span class="text-xs font-semibold opacity-80 hidden sm:inline">(o presiona Enter)</span>';
+      }
+
+      els.nextBtnWrapper.classList.remove('hidden');
+    }
+
+    // Avanza a la siguiente pregunta o finaliza el juego
+    function goToNext() {
+      if (!state.answered) return;
+      sound.playTick(620, 0.04);
+
+      if (state.currentIndex < state.shuffledQuestions.length - 1) {
+        state.currentIndex += 1;
+        loadQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    // Pantalla final, cálculo de rango y guardado en ranking
+    function finishGame() {
+      sound.playFanfare();
+
+      const totalQuestions = state.shuffledQuestions.length;
+      const accuracy = Math.round((state.correctCount / totalQuestions) * 100);
+
+      // Asignación de insignia según desempeño
+      let badgeIcon = '🌱';
+      let rankTitle = 'Anfitrión en Entrenamiento';
+      let subtitle = 'Repasa los tiempos y detalles clave del protocolo para alcanzar la excelencia.';
+
+      if (state.correctCount >= 9) {
+        badgeIcon = '👑';
+        rankTitle = 'Embajador Maestro El Verde';
+        subtitle = '¡Dominio absoluto! Reflejos, precisión y excelencia dignos de nuestro salón.';
+      } else if (state.correctCount >= 7) {
+        badgeIcon = '⭐';
+        rankTitle = 'Anfitrión Destacado';
+        subtitle = '¡Muy buen nivel! Estás muy cerca de la perfección en el protocolo.';
+      }
+
+      els.resultBadgeIcon.textContent = badgeIcon;
+      els.resultRankTitle.textContent = rankTitle;
+      els.resultPlayerGreeting.textContent = `¡Buen trabajo, ${state.playerName}!`;
+      els.resultSubtitle.textContent = subtitle;
+
+      els.finalScore.textContent = state.score;
+      els.finalCorrect.textContent = `${state.correctCount}/${totalQuestions}`;
+      els.finalAccuracy.textContent = `${accuracy}% precisión`;
+      els.finalTime.textContent = `${state.totalElapsedSeconds.toFixed(1)}s`;
+
+      // Guardar en ranking local
+      const entryId = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      saveScoreToLeaderboard({
+        id: entryId,
+        name: state.playerName,
+        score: state.score,
+        correct: state.correctCount,
+        time: Number(state.totalElapsedSeconds.toFixed(2))
+      });
+
+      renderFinalLeaderboard(entryId);
+      renderReviewList();
+      showScreen('results');
+    }
+
+    // Funciones de persistencia para la Tabla de Líderes local
+    function getLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScoreToLeaderboard(entry) {
+      const board = getLeaderboard();
+      board.push(entry);
+      // Ordenar por mayor puntaje y desempatar por menor tiempo total
+      board.sort((a, b) => (b.score - a.score) || (a.time - b.time));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(board.slice(0, 20)));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function clearLeaderboard() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn('No se pudo limpiar localStorage:', e);
+      }
+      renderStartLeaderboard();
+      renderFinalLeaderboard(null);
+    }
+
+    function renderStartLeaderboard() {
+      const board = getLeaderboard();
+      if (board.length === 0) {
+        els.startLeaderboardPreview.classList.add('hidden');
+        return;
+      }
+
+      els.startLeaderboardPreview.classList.remove('hidden');
+      const medals = ['🥇', '🥈', '🥉'];
+      els.startRankingList.innerHTML = board.slice(0, 5).map((item, idx) => `
+        <div class="flex items-center justify-between bg-white border border-amber-200/80 rounded-xl px-3 py-2">
+          <div class="flex items-center gap-2 font-bold text-emerald-950 truncate">
+            <span>${medals[idx] || `#${idx + 1}`}</span>
+            <span class="truncate">${escapeHtml(item.name)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 text-xs font-extrabold">
+            <span class="text-emerald-700">${item.score} pts</span>
+            <span class="text-gray-400">(${item.time.toFixed(1)}s)</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFinalLeaderboard(highlightId) {
+      const board = getLeaderboard();
+      if (board.length === 0) {
+        els.finalRankingList.innerHTML = '<p class="text-xs text-gray-500 text-center py-2">Aún no hay registros guardados.</p>';
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      els.finalRankingList.innerHTML = board.map((item, idx) => {
+        const isCurrent = item.id === highlightId;
+        return `
+          <div class="flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-sm border ${
+            isCurrent
+              ? 'bg-amber-100 border-amber-400 font-extrabold text-emerald-950'
+              : 'bg-gray-50 border-gray-200 font-semibold text-gray-800'
+          }">
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-6 text-center">${medals[idx] || `#${idx + 1}`}</span>
+              <span class="truncate">${escapeHtml(item.name)} ${isCurrent ? '(Tú)' : ''}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-emerald-700 font-extrabold">${item.score} pts</span>
+              <span class="text-gray-500 text-xs">${item.correct}/10 • ${item.time.toFixed(1)}s</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Genera el resumen desplegable de las 10 preguntas
+    function renderReviewList() {
+      els.reviewList.classList.add('hidden');
+      els.reviewChevron.textContent = '▼';
+
+      els.reviewList.innerHTML = state.history.map((item, idx) => `
+        <div class="p-3 rounded-xl border text-xs sm:text-sm ${
+          item.isCorrect ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'
+        }">
+          <div class="font-extrabold text-gray-900 mb-1">
+            ${item.isCorrect ? '✅' : '❌'} ${idx + 1}. ${escapeHtml(item.question)}
+          </div>
+          ${!item.isCorrect ? `
+            <div class="text-rose-700 font-semibold mb-0.5">
+              Tu respuesta: ${escapeHtml(item.userAnswer)}
+            </div>
+          ` : ''}
+          <div class="text-emerald-800 font-bold mb-1">
+            Correcta: ${escapeHtml(item.correctAnswer)}
+          </div>
+          <div class="text-gray-600 text-xs">
+            💡 ${escapeHtml(item.explanation)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Event Listeners principales
+    els.startBtn.addEventListener('click', startGame);
+
+    els.playerNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        startGame();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', goToNext);
+
+    els.restartBtn.addEventListener('click', () => {
+      sound.playTick(540, 0.04);
+      els.playerNameInput.value = '';
+      showScreen('start');
+      els.playerNameInput.focus();
+    });
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      const isOn = sound.toggle();
+      els.soundIcon.textContent = isOn ? '🔊' : '🔇';
+      els.soundLabel.textContent = isOn ? 'Sonido ON' : 'Silencio';
+    });
+
+    // Descarga directa del juego en un solo archivo .html listo para subir y crear QR
+    document.getElementById('download-html-btn').addEventListener('click', () => {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reto_el_verde.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    els.clearRankingStart.addEventListener('click', clearLeaderboard);
+    els.clearRankingEnd.addEventListener('click', clearLeaderboard);
+
+    els.toggleReviewBtn.addEventListener('click', () => {
+      const isHidden = els.reviewList.classList.toggle('hidden');
+      els.reviewChevron.textContent = isHidden ? '▼' : '▲';
+    });
+
+    // Atajos de teclado: A/B/C o 1/2/3 para responder, Enter/Espacio para avanzar
+    document.addEventListener('keydown', (e) => {
+      if (els.screenQuiz.classList.contains('hidden')) return;
+
+      if (!state.answered) {
+        const key = e.key.toLowerCase();
+        if (key === 'a' || key === '1') handleAnswer(0);
+        else if (key === 'b' || key === '2') handleAnswer(1);
+        else if (key === 'c' || key === '3') handleAnswer(2);
+      } else {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToNext();
+        }
+      }
+    });
+
+    // Inicializar vista de ranking al cargar
+    renderStartLeaderboard();
+  </script>
+</body>
+</html>
